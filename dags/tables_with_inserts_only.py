@@ -8,9 +8,9 @@ DEFAULT_ARGS = {"email": ["apexdev@sportmaster.ru"],
                 "email_on_failure": True}
 
 dag = DAG(
-    dag_id="empty_subpartitions_tables",
-    start_date=datetime(2024, 1, 1),
-    schedule_interval="0 0 1 * *",
+    dag_id="tables_with_inserts_only",
+    start_date=datetime(2025, 4, 1),
+    schedule_interval="00 01 * * 2",
     catchup=False,
     tags=['apex'],
     default_args=DEFAULT_ARGS
@@ -24,20 +24,21 @@ def get_sql_scripts(connection):
     with connection.cursor() as cursor:
         for r in cursor.execute("SELECT s.CODE, s.SCRIPT "
                                 "FROM APP_APEX_MICROSERVICES.V_PYTHON_SQL s "
-                                "WHERE s.PROJECT_NAME = 'empty_subpartitions_tables' "
+                                "WHERE s.PROJECT_NAME = 'tables_with_inserts_only' "
                                 "ORDER BY s.ID "):
             sqls[str(r[0])] = ''.join(r[1].read())
     return sqls
 
 
 def _get_info():
-
-    apex_hook = OracleHook(oracle_conn_id="apex_ms_es_consumer")
+    apex_hook = OracleHook(oracle_conn_id="apex_ms_tables_insert_consumer")
 
     with apex_hook.get_conn() as connection_apex:
         sql_list = get_sql_scripts(connection_apex)
         with connection_apex.cursor() as cursor_apex:
-            cursor_apex.execute(sql_list['EMPTY_SUBPARTITIONS_TABLES_QUEUE_DBS'])
+            cursor_apex.execute(sql_list['TABLES_WITH_INSERTS_ONLY_QUEUE_DBS'])
+
+        connection_apex.commit()
 
 
 get_info = PythonOperator(
