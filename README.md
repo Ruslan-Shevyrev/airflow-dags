@@ -1,7 +1,6 @@
 # Airflow DAGs
 
-Сборник DAG-ов Apache Airflow для задач администрирования Oracle и загрузки справочника параметров Linux.
-
+Сборник DAG-ов Apache Airflow
 ## DAG-и
 
 | DAG | Назначение | Расписание | Oracle Connection ID |
